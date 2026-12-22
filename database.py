@@ -1,9 +1,19 @@
+import os
+
+from dotenv import load_dotenv
 from sqlalchemy import Column, Integer, String, ForeignKey, create_engine
 from sqlalchemy.orm import relationship, sessionmaker, declarative_base
 from pydantic import BaseModel
 
 # ---------------- Database Setup ----------------
-DATABASE_URL = "postgresql+psycopg2://postgres:musa123@localhost:5432/message saver"
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError(
+        "DATABASE_URL is not set. Copy .env.example to .env and fill in your "
+        "PostgreSQL connection string."
+    )
 
 engine = create_engine(DATABASE_URL, echo=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -34,5 +44,5 @@ class MessageResponse(BaseModel):
     content: str
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 # python -c "from database import Base, engine; Base.metadata.create_all(bind=engine)"
